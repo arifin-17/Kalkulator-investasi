@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Kelayakan Investasi UMKM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#17251d; --green:#174b35; --mint:#edf4ef; --cream:#f8f5ed; --orange:#ed8a36; --line:#dde5df; --muted:#6a766f; --white:#fff; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--cream); }
+    button,input { font:inherit; }
+    .topbar { background:var(--green); color:white; text-align:center; padding:9px 16px; font-size:12px; }
+    header { height:74px; background:white; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .container { width:min(1180px,calc(100% - 36px)); margin-inline:auto; }
+    nav { display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:10px; color:var(--green); font-family:"Playfair Display",serif; font-size:21px; font-weight:800; }
+    .brand-icon { width:40px;height:40px;border-radius:50%;background:#f6c34a;display:grid;place-items:center;font-size:20px;border:2px solid var(--green); }
+    .nav-pill { border:1px solid var(--line); background:var(--white); padding:9px 14px; border-radius:999px; color:var(--muted); font-size:12px; }
+
+    main { min-height:calc(100vh - 74px); }
+    .hero { background:var(--green); color:white; padding:38px 0 58px; }
+    .hero h1 { margin:8px 0 9px; max-width:760px; font-family:"Playfair Display",serif; font-size:clamp(38px,5vw,58px); line-height:1.02; }
+    .hero p { margin:0; color:#cfddd5; max-width:650px; line-height:1.7; }
+    .eyebrow { color:#f6c34a; text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:800; }
+
+    .calculator { margin-top:-28px; }
+    .calc-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,.75fr); gap:22px; align-items:start; }
+    .card { background:white; border:1px solid var(--line); border-radius:18px; box-shadow:0 12px 35px rgba(23,75,53,.07); }
+    .input-card { padding:26px; }
+    .card-title { display:flex;justify-content:space-between;align-items:center;margin-bottom:20px; }
+    .card-title h2 { margin:0;font-family:"Playfair Display",serif;font-size:25px;color:var(--green); }
+
+    .base-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px; }
+    label { display:block; color:var(--muted); font-size:12px; font-weight:700; margin-bottom:7px; }
+    .field { position:relative; }
+    .field span { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; }
+    .field input { width:100%; height:48px; border:1px solid var(--line); border-radius:10px; padding:0 12px 0 12px; color:var(--ink); background:#fcfdfb; outline:none; }
+    .field.prefix input { padding-left:44px; }
+    .field input:focus { border-color:var(--orange); box-shadow:0 0 0 3px rgba(237,138,54,.12); }
+
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; min-width:520px; }
+    th { background:#f5f8f5; color:var(--muted); text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.08em; padding:11px 13px; }
+    td { border-top:1px solid var(--line); padding:8px 13px; }
+    td input { width:100%; height:39px; border:1px solid transparent; border-radius:8px; padding:0 9px; outline:none; background:#fafbf9; }
+    td input:focus { border-color:var(--orange); background:white; }
+
+    .actions { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+    .year-actions { display:flex; gap:8px; }
+    .small-button { height:38px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--green);font-weight:800;padding:0 12px; }
+    .small-button:hover { background:var(--mint); }
+    .calculate { height:46px;border:0;border-radius:10px;background:var(--orange);color:white;font-weight:800;padding:0 22px;box-shadow:0 8px 18px rgba(237,138,54,.22); }
+
+    .results { position:sticky;top:92px;overflow:hidden; }
+    .result-head { background:var(--mint); padding:22px 24px 18px; border-bottom:1px solid var(--line); }
+    .result-head h2 { margin:6px 0 0;font-family:"Playfair Display",serif;color:var(--green);font-size:25px; }
+    .npv-feature { display:flex;justify-content:space-between;align-items:end;padding:20px 24px 14px; }
+    .npv-feature span { color:var(--muted);font-size:12px;font-weight:700; }
+    .npv-feature strong { display:block;margin-top:3px;font-family:"Playfair Display",serif;font-size:32px;color:var(--green); }
+    .status { border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800;background:#e4f0e8;color:var(--green); }
+    .status.bad { background:#fff0e7;color:#a94c18; }
+
+    .metric-list { padding:0 24px 18px; }
+    .metric { display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0; }
+    .metric-name div { font-size:13px;font-weight:800; }
+    .metric-name small { color:var(--muted);font-size:11px; }
+    .metric-value { font-size:16px;font-weight:800;color:var(--green); }
+
+    .formula-note { margin:0 24px 24px;padding:13px;border-radius:10px;background:#f7f8f5;color:var(--muted);font-size:11px;line-height:1.55; }
+
+    .interpretation { margin-top:18px;padding:16px 18px;border-radius:12px;background:#edf4ef;border-left:4px solid var(--green);font-size:13px;line-height:1.55; }
+
+    footer { margin-top:55px;background:#102f22;color:#b9c8bf;text-align:center;padding:22px;font-size:12px; }
+
+    @media(max-width:900px){.calc-grid{grid-template-columns:1fr}.results{position:static}.base-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.container{width:min(100% - 28px,1180px)}.nav-pill{display:none}.hero{padding:32px 0 50px}.hero h1{font-size:40px}.input-card{padding:18px}.base-grid{grid-template-columns:1fr}.actions{align-items:stretch;flex-direction:column;gap:12px}.year-actions{justify-content:flex-end}.calculate{width:100%}.npv-feature strong{font-size:27px}}
+  </style>
+</head>
+<body>
+  <script>
+    document.body.innerHTML = `
+      <div class="topbar">Kalkulator gratis untuk membantu UMKM menilai kelayakan investasi</div>
+      <header><nav class="container"><div class="brand"><span class="brand-icon">📈</span><span>Si Kelayakan</span></div><span class="nav-pill">UMKM • Analisis Investasi</span></nav></header>
+      <main>
+        <section class="hero"><div class="container"><span class="eyebrow">Rencana Bisnis Lebih Terukur</span><h1>Hitung Kelayakan Investasi Anda</h1><p>Masukkan biaya investasi, arus kas tahunan, tingkat diskonto, dan laba untuk melihat NPV, PI, Payback Period, IRR, serta ARR.</p></div></section>
+        <section class="calculator"><div class="container calc-grid">
+          <div class="card input-card">
+            <div class="card-title"><h2>Data Investasi</h2><span class="eyebrow">Input</span></div>
+            <div class="base-grid">
+              <div><label for="initial">Biaya Investasi Awal</label><div class="field prefix"><span>Rp</span><input id="initial" type="number" min="0" value="100000000"></div></div>
+              <div><label for="rate">Tingkat Diskonto</label><div class="field"><input id="rate" type="number" min="0" max="1000" value="12"><span style="left:auto;right:12px">%</span></div></div>
+              <div><label for="residual">Nilai Residu</label><div class="field prefix"><span>Rp</span><input id="residual" type="number" min="0" value="10000000"></div></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Tahun</th><th>Arus Kas Bersih</th><th>Laba Akuntansi</th></tr></thead><tbody id="cashRows"></tbody></table></div>
+            <div class="actions"><div class="year-actions"><button class="small-button" id="removeYear" type="button">− Tahun</button><button class="small-button" id="addYear" type="button">+ Tahun</button></div><button class="calculate" id="calculate" type="button">Hitung Sekarang</button></div>
+            <div class="interpretation" id="interpretation">Masukkan data lalu tekan “Hitung Sekarang” untuk melihat rekomendasi kelayakan.</div>
+          </div>
+          <aside class="card results">
+            <div class="result-head"><span class="eyebrow" style="color:#24704f">Ringkasan hasil</span><h2>Kelayakan Investasi</h2></div>
+            <div class="npv-feature"><div><span>Net Present Value (NPV)</span><strong id="npv">Rp0</strong></div><div class="status" id="status">Belum dihitung</div></div>
+            <div class="metric-list">
+              <div class="metric"><div class="metric-name"><div>Profitability Index</div><small>PI</small></div><span class="metric-value" id="pi">0,00×</span></div>
+              <div class="metric"><div class="metric-name"><div>Payback Period</div><small>Waktu modal kembali</small></div><span class="metric-value" id="pp">—</span></div>
+              <div class="metric"><div class="metric-name"><div>Internal Rate of Return</div><small>IRR</small></div><span class="metric-value" id="irr">—</span></div>
+              <div class="metric"><div class="metric-name"><div>Accounting Rate of Return</div><small>ARR</small></div><span class="metric-value" id="arr">—</span></div>
+            </div>
+            <p class="formula-note"><b>Catatan:</b> Laba akuntansi digunakan untuk ARR. Arus kas tahunan digunakan untuk NPV, PI, PP, dan IRR.</p>
+          </aside>
+        </div></section>
+      </main>
+      <footer>© 2026 Si Kelayakan • Alat bantu keputusan investasi UMKM</footer>
+    `;
+
+    let yearCount = 5;
+    const defaultCash = [30000000,35000000,40000000,45000000,50000000];
+    const defaultProfit = [12000000,15000000,18000000,21000000,24000000];
+
+    const formatRupiah = (value) => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(value);
+    const formatNumber = (value) => new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(value);
+
+    function renderRows() {
+      const tbody = document.getElementById('cashRows');
+      tbody.innerHTML = '';
+      for (let i=0;i<yearCount;i++) {
+        tbody.insertAdjacentHTML('beforeend', `<tr><td><b>Tahun ${i+1}</b></td><td><input class="cash" type="number" value="${defaultCash[i] || 0}" aria-label="Arus kas tahun ${i+1}"></td><td><input class="profit" type="number" value="${defaultProfit[i] || 0}" aria-label="Laba tahun ${i+1}"></td></tr>`);
+      }
+    }
+
+    function npvAt(initial,rate,cashFlows,residual) {
+      let npv = -initial;
+      cashFlows.forEach((cash,index) => npv += cash / Math.pow(1+rate,index+1));
+      npv += residual / Math.pow(1+rate,cashFlows.length);
+      return npv;
+    }
+
+    function calculateIRR(initial,cashFlows,residual) {
+      let low=-0.99, high=10;
+      for(let i=0;i<200;i++) {
+        const mid=(low+high)/2;
+        if(npvAt(initial,mid,cashFlows,residual)>0) low=mid; else high=mid;
+      }
+      return (low+high)/2;
+    }
+
+    function calculatePP(initial,cashFlows) {
+      let cumulative=-initial;
+      for(let i=0;i<cashFlows.length;i++) {
+        const previous=cumulative;
+        cumulative+=cashFlows[i];
+        if(cumulative>=0) {
+          if(cashFlows[i]===0) return i+1;
+          return i + previous/(-cashFlows[i]);
+        }
+      }
+      return null;
+    }
+
+    function calculate() {
+      const initial=Math.max(0,Number(document.getElementById('initial').value)||0);
+      const rate=(Number(document.getElementById('rate').value)||0)/100;
+      const residual=Math.max(0,Number(document.getElementById('residual').value)||0);
+      const cashFlows=[...document.querySelectorAll('.cash')].map(el=>Number(el.value)||0);
+      const profits=[...document.querySelectorAll('.profit')].map(el=>Number(el.value)||0);
+
+      let presentInflow=0;
+      cashFlows.forEach((cash,index)=>presentInflow += cash/Math.pow(1+rate,index+1));
+      presentInflow += residual/Math.pow(1+rate,cashFlows.length);
+
+      const npv=npvAt(initial,rate,cashFlows,residual);
+      const pi=initial>0 ? presentInflow/initial : 0;
+      const pp=calculatePP(initial,cashFlows);
+      const irr=calculateIRR(initial,cashFlows,residual);
+      const averageProfit=profits.length ? profits.reduce((sum,value)=>sum+value,0)/profits.length : 0;
+      const averageInvestment=(initial+residual)/2;
+      const arr=averageInvestment>0 ? (averageProfit/averageInvestment)*100 : 0;
+
+      document.getElementById('npv').textContent=formatRupiah(npv);
+      document.getElementById('pi').textContent=formatNumber(pi)+'×';
+      document.getElementById('pp').textContent=pp===null?'Tidak tercapai':`${formatNumber(pp)} tahun`;
+      document.getElementById('irr').textContent=formatNumber(irr*100)+'%';
+      document.getElementById('arr').textContent=formatNumber(arr)+'%';
+
+      const feasible=npv>0 && pi>1;
+      const status=document.getElementById('status');
+      status.textContent=feasible?'Layak':'Tidak layak';
+      status.className='status'+(feasible?'':' bad');
+
+      const resultText=feasible
+        ? `Investasi layak dipertimbangkan. NPV positif Rp${formatNumber(npv).replace('Rp','')}, PI ${formatNumber(pi)}, dan IRR ${formatNumber(irr*100)}% di atas tingkat diskonto.`
+        : `Investasi berisiko atau belum layak. NPV ${formatRupiah(npv)} dan PI ${formatNumber(pi)}. Evaluasi kembali biaya, arus kas, atau tingkat diskonto.`;
+      document.getElementById('interpretation').textContent=resultText;
+    }
+
+    renderRows();
+    calculate();
+    document.getElementById('addYear').addEventListener('click',()=>{if(yearCount<20){yearCount++;renderRows();}});
+    document.getElementById('removeYear').addEventListener('click',()=>{if(yearCount>1){yearCount--;renderRows();}});
+    document.getElementById('calculate').addEventListener('click',calculate);
+  </script>
+</body>
+</html>
